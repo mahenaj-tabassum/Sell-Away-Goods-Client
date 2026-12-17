@@ -1,8 +1,9 @@
+import HeroSection from "@/components/Home/HeroSection";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div>
-      <h1>Ho</h1>
-    </div>
+    <>
+      <HeroSection />
+    </>
   );
 }
