@@ -22,9 +22,6 @@ export default function NotFound() {
             404
           </p>
 
-          <h1 className="-mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:-mt-8">
-            This page has found a new home
-          </h1>
           <p className="mx-auto mt-4 max-w-md text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
             The page you&apos;re looking for doesn&apos;t exist, was removed, or
             the link is incorrect. Let&apos;s get you back to something useful.

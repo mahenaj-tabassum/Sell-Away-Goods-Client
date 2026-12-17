@@ -15,6 +15,10 @@ export const ROUTES = {
   login: "/login",
   register: "/register",
   becomeSeller: "/become-seller",
+  dashboard: "/dashboard",
+  dashboardUser: "/dashboard/user",
+  dashboardSeller: "/dashboard/seller",
+  dashboardAdmin: "/dashboard/admin",
 } as const;
 
 export const NAV_LINKS: NavLinkItem[] = [
