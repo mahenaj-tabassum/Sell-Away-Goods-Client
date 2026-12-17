@@ -4,7 +4,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-
 /* ---------- Light theme: Emerald Trust ---------- */
 :root {
   --radius: 0.75rem;
@@ -26,6 +25,7 @@
   --border: #d9d4c3;
   --input: #d9d4c3;
   --ring: #0f6b4f;
+  --fur: #cfdcd1;
 
   --chart-1: #0f6b4f;
   --chart-2: #b45309;
@@ -67,6 +67,7 @@
   --border: #24352d;
   --input: #24352d;
   --ring: #34b88a;
+  --fur: #1b3328;
 
   --chart-1: #34b88a;
   --chart-2: #f59e0b;
@@ -110,6 +111,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-fur: var(--fur);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -158,4 +160,12 @@
   h4 {
     font-family: var(--font-heading);
   }
+}
+
+.hero-scrim {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--hero) 85%, transparent) 0%,
+    transparent 70%
+  );
 }
