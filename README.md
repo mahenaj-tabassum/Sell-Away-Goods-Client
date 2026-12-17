@@ -37,6 +37,7 @@ The platform provides a role-based experience for Buyers, Sellers, and Administr
 - Framer Motion / Motion
 - Lucide React
 - Axios / Fetch
+- Better Auth
 
 ## 🚀 Getting Started
 

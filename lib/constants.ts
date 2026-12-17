@@ -1,0 +1,51 @@
+import { NavLinkItem } from "@/types/navigation";
+
+export const SITE = {
+  name: "SellAwayGoods",
+  description:
+    "Buy and sell pre-owned goods with verified sellers, moderated listings and secure payments.",
+} as const;
+
+export const ROUTES = {
+  home: "/",
+  browse: "/browse",
+  categories: "/categories",
+  about: "/about",
+  contact: "/contact",
+  login: "/login",
+  register: "/register",
+  becomeSeller: "/become-seller",
+} as const;
+
+export const NAV_LINKS: NavLinkItem[] = [
+  { label: "Home", href: ROUTES.home },
+  { label: "Browse Listings", href: ROUTES.browse },
+  { label: "Categories", href: ROUTES.categories },
+  { label: "About Us", href: ROUTES.about },
+  { label: "Contact", href: ROUTES.contact },
+];
+
+export const HERO_CONTENT = {
+  titleStart: "Give Pre-Owned Goods",
+  titleEnd: "a Second Life",
+  description:
+    "Buy and Sell second-hand furniture and more with verified sellers, moderated listings and secure payments",
+  primaryCTA: {
+    label: "Start Selling",
+    href: ROUTES.becomeSeller,
+  },
+  secondaryCTA: {
+    label: "Explore Listings",
+    href: ROUTES.browse,
+  },
+  socialProof: "Joined by 10,000+ happy buyers and sellers",
+  backgroundImage: null as string | null,
+};
+
+export const HERO_AVATARS = [
+  { initials: "AR", color: "#F59E0B" },
+  { initials: "SN", color: "#F6F4EC" },
+  { initials: "MH", color: "#8FD3B6" },
+  { initials: "TK", color: "#F2C48D" },
+  { initials: "+", color: "#B9E0CF" },
+];

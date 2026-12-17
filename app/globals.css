@@ -1,26 +1,161 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+@custom-variant dark (&:is(.dark *));
+
+
+/* ---------- Light theme: Emerald Trust ---------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.75rem;
+  --background: #f6f4ec;
+  --foreground: #12261e;
+  --card: #ffffff;
+  --card-foreground: #12261e;
+  --popover: #ffffff;
+  --popover-foreground: #12261e;
+  --primary: #0f6b4f;
+  --primary-foreground: #ffffff;
+  --secondary: #e8f0e9;
+  --secondary-foreground: #12261e;
+  --muted: #e8f0e9;
+  --muted-foreground: #4b5e53;
+  --accent: #dcebe0;
+  --accent-foreground: #12261e;
+  --destructive: #c0392b;
+  --border: #d9d4c3;
+  --input: #d9d4c3;
+  --ring: #0f6b4f;
+
+  --chart-1: #0f6b4f;
+  --chart-2: #b45309;
+  --chart-3: #34b88a;
+  --chart-4: #5b7f6e;
+  --chart-5: #d97706;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #12261e;
+  --sidebar-primary: #0f6b4f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8f0e9;
+  --sidebar-accent-foreground: #12261e;
+  --sidebar-border: #d9d4c3;
+  --sidebar-ring: #0f6b4f;
+
+  --hero: #e8f0e9;
+  --sun: #b45309;
+  --sun-foreground: #ffffff;
+}
+
+/* ---------- Dark theme ---------- */
+.dark {
+  --background: #0e1a15;
+  --foreground: #eef1e6;
+  --card: #14251d;
+  --card-foreground: #eef1e6;
+  --popover: #14251d;
+  --popover-foreground: #eef1e6;
+  --primary: #34b88a;
+  --primary-foreground: #06241a;
+  --secondary: #1a2e25;
+  --secondary-foreground: #eef1e6;
+  --muted: #1a2e25;
+  --muted-foreground: #9db0a5;
+  --accent: #1f3a2e;
+  --accent-foreground: #eef1e6;
+  --destructive: #e5675a;
+  --border: #24352d;
+  --input: #24352d;
+  --ring: #34b88a;
+
+  --chart-1: #34b88a;
+  --chart-2: #f59e0b;
+  --chart-3: #6fd4ae;
+  --chart-4: #8fb3a0;
+  --chart-5: #d97706;
+
+  --sidebar: #10241b;
+  --sidebar-foreground: #eef1e6;
+  --sidebar-primary: #34b88a;
+  --sidebar-primary-foreground: #06241a;
+  --sidebar-accent: #1f3a2e;
+  --sidebar-accent-foreground: #eef1e6;
+  --sidebar-border: #24352d;
+  --sidebar-ring: #34b88a;
+
+  --hero: #10241b;
+  --sun: #b45309;
+  --sun-foreground: #ffffff;
 }
 
 @theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-fraunces), Georgia, serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* brand extras: bg-hero, bg-sun, text-sun-foreground */
+  --color-hero: var(--hero);
+  --color-sun: var(--sun);
+  --color-sun-foreground: var(--sun-foreground);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
 }
