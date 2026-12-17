@@ -41,7 +41,7 @@ const PIECES = [
 
 export default function HeroSection() {
   return (
-    <section className="relative isolate flex min-h-[640px] items-center justify-center overflow-hidden bg-hero px-4 pb-40 pt-36 text-center md:min-h-[min(100svh,780px)]">
+    <section className="relative isolate flex min-h-160 items-center justify-center overflow-hidden bg-hero px-4 pb-40 pt-36 text-center md:min-h-[min(100svh,780px)]">
       {/* ---------- Background: optional photo -> furniture art -> scrim ---------- */}
       {c.backgroundImage && (
         <Image

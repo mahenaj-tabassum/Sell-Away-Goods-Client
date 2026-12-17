@@ -39,7 +39,7 @@ export default function MobileNav() {
 
         <SheetContent
           side="right"
-          className="flex w-[300px] flex-col gap-0 p-0"
+          className="flex w-75 flex-col gap-0 p-0"
         >
           <SheetHeader className="border-b p-4 text-left">
             <SheetTitle asChild>

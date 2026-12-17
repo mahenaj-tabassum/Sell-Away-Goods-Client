@@ -5,7 +5,7 @@ const PublicLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
       <Navbar />
-      <main className="pt-18">{children}</main>
+      <main>{children}</main>
       <Footer />
     </>
   );

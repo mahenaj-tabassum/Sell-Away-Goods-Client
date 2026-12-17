@@ -34,7 +34,7 @@ export default function DesktopNav() {
             animate={{ opacity: 1, scaleX: 1 }}
             exit={{ opacity: 0, scaleX: 0.5 }}
             transition={{ duration: 0.28, ease: EASE_OUT }}
-            className="w-full max-w-[560px] origin-center"
+            className="w-full max-140 origin-center"
           >
             <SearchBar autoFocus onClose={() => setSearching(false)} />
           </motion.div>
@@ -70,7 +70,7 @@ export default function DesktopNav() {
                   size="icon"
                   aria-label="Open search"
                   onClick={() => setSearching(true)}
-                  className="rounded-full"
+                  className="rounded-full cursor-pointer"
                 >
                   <Search className="size-5" />
                 </Button>

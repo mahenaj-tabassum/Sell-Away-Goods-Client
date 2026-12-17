@@ -26,8 +26,8 @@ export const NAV_LINKS: NavLinkItem[] = [
 ];
 
 export const HERO_CONTENT = {
-  titleStart: "Give Pre-Owned Goods",
-  titleAccent: "a Second Life",
+  titleStart: "Give Pre-Owned Goods a",
+  titleAccent: "Second Life",
   description:
     "Buy and Sell second-hand furniture and more with verified sellers, moderated listings and secure payments",
   primaryCTA: {
