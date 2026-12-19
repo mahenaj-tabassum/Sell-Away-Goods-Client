@@ -3,18 +3,16 @@
 import Link from "next/link";
 import { MotionConfig, motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import FurnitureArt, {
-  type FurniturePiece,
-} from "@/components/Shared/FurnitureArt";
+import GoodsArt, { type GoodsPiece } from "@/components/Shared/GoodsArt";
 import Logo from "@/components/Shared/Logo";
 import { staggerContainer } from "@/lib/motion";
 import LoginForm from "./LoginForm";
 import RegisterForm from "./RegisterForm";
 
-const AUTH_PIECES: FurniturePiece[] = [
-  { name: "sofa", className: "-bottom-1 -left-6 w-[78%] max-w-[470px]" },
-  { name: "lamp", className: "bottom-0 right-[14%] w-[16%] max-w-[90px]" },
-  { name: "plant", className: "bottom-0 right-[2%] w-[14%] max-w-[80px]" },
+const AUTH_PIECES: GoodsPiece[] = [
+  { name: "bike", className: "-bottom-1 -left-6 w-[78%] max-w-[470px]" },
+  { name: "phone", className: "bottom-0 right-[14%] w-[10%] max-w-[70px]" },
+  { name: "lamp", className: "bottom-0 right-[2%] w-[9%] max-w-[60px]" },
 ];
 
 type AuthShellProps = {
@@ -62,7 +60,7 @@ export default function AuthShell({ mode, redirectTo }: AuthShellProps) {
 
       {/* Illustration side */}
       <aside className="relative isolate hidden overflow-hidden bg-hero lg:flex lg:flex-col lg:justify-center lg:px-14">
-        <FurnitureArt pieces={AUTH_PIECES} />
+        <GoodsArt pieces={AUTH_PIECES} />
         <div aria-hidden="true" className="hero-scrim absolute inset-0" />
 
         <div className="absolute right-10 top-5 z-10">

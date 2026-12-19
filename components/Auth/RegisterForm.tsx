@@ -17,6 +17,7 @@ import { registerSchema, type RegisterValues } from "@/lib/validations/auth";
 import { Field, PasswordField, SubmitButton, inputClass } from "./FormFields";
 import GoogleSection from "./GoogleSection";
 import ImageUpload from "./ImageUpload";
+import { uploadFile, clearTokenCache } from "@/lib/api";
 
 const ROLE_OPTIONS = [
   {
@@ -54,23 +55,23 @@ export default function RegisterForm() {
     const selling = values.accountType === "sell";
 
     try {
-      // 1. Upload the image first
-      const body = new FormData();
-      body.append("file", values.profileImage);
-
-      const res = await fetch("/api/upload", { method: "POST", body });
-      const upload = await res.json();
-      if (!res.ok) throw new Error(upload.error ?? "Image upload failed.");
+      // 1. Upload the avatar through the Express API (public, rate limited)
+      const { image } = await uploadFile(
+        "/uploads/register-image",
+        values.profileImage,
+      );
+      if (!image) throw new Error("Image upload failed.");
 
       // 2. Create the account with the image URL
       const { data, error } = await signUp.email({
         name: values.name,
         email: values.email,
         password: values.password,
-        image: upload.url,
+        image: image.url,
         role: selling ? "seller" : "user",
         businessName: selling ? values.businessName : undefined,
       });
+      clearTokenCache();
 
       if (error || !data) {
         throw new Error(
