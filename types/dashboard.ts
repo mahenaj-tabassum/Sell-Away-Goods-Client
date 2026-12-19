@@ -7,6 +7,7 @@ export type OrderStatus =
   | "refunded";
 export type PaymentStatus = "unpaid" | "paid" | "failed" | "refunded";
 
+/** Normalised shape the UI uses */
 export type RecentOrder = {
   _id: string;
   listingTitle: string;
@@ -30,4 +31,27 @@ export type UserOverviewData = {
   wishlistCount: number;
   recentOrders: RecentOrder[];
   recentReviews: RecentReview[];
+};
+
+/** Raw response of GET /analytics/user (Backend Guide §5.14) */
+export type UserAnalyticsResponse = {
+  currency?: string;
+  stats: {
+    totalOrders: number;
+    totalSpent: number;
+    wishlistCount: number;
+    ordersByStatus?: Record<string, number>;
+  };
+  recentOrders: Array<
+    Partial<RecentOrder> & {
+      listing?: { title?: string };
+      listingId?: { title?: string } | string;
+    }
+  >;
+  recentReviews: Array<
+    Partial<RecentReview> & {
+      listing?: { title?: string };
+      listingId?: { title?: string } | string;
+    }
+  >;
 };

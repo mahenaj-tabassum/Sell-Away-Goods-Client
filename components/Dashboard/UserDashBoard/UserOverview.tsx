@@ -32,15 +32,51 @@ import {
 } from "@/components/ui/table";
 import { ApiError, api } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
-import type { UserOverviewData } from "@/types/dashboard";
-import StatCard from "./StatCard";
-import StatusBadge from "./StatusBadge";
+import type {
+  UserAnalyticsResponse,
+  UserOverviewData,
+} from "@/types/dashboard";
+import StatCard from "../Shared/StatCard";
+import StatusBadge from "../Shared/StatusBadge";
 import WelcomeBanner from "./WelcomeBanner";
 
 type State =
   | { status: "loading" }
   | { status: "error"; message: string }
   | { status: "ready"; data: UserOverviewData };
+
+const titleOf = (x: {
+  listingTitle?: string;
+  listing?: { title?: string };
+  listingId?: { title?: string } | string;
+}) =>
+  x.listingTitle ??
+  x.listing?.title ??
+  (typeof x.listingId === "object" ? x.listingId?.title : undefined) ??
+  "Listing";
+
+function normalize(raw: UserAnalyticsResponse): UserOverviewData {
+  return {
+    totalOrders: raw.stats?.totalOrders ?? 0,
+    totalSpent: raw.stats?.totalSpent ?? 0,
+    wishlistCount: raw.stats?.wishlistCount ?? 0,
+    recentOrders: (raw.recentOrders ?? []).map((o) => ({
+      _id: String(o._id),
+      listingTitle: titleOf(o),
+      amount: o.amount ?? 0,
+      status: o.status ?? "pending",
+      paymentStatus: o.paymentStatus ?? "unpaid",
+      createdAt: o.createdAt ?? new Date().toISOString(),
+    })),
+    recentReviews: (raw.recentReviews ?? []).map((r) => ({
+      _id: String(r._id),
+      listingTitle: titleOf(r),
+      rating: r.rating ?? 0,
+      comment: r.comment ?? "",
+      createdAt: r.createdAt ?? new Date().toISOString(),
+    })),
+  };
+}
 
 function EmptyState({
   title,
@@ -99,8 +135,10 @@ export default function UserOverview({ name }: { name: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    api<UserOverviewData>("/users/me/overview")
-      .then((data) => !cancelled && setState({ status: "ready", data }))
+    api<UserAnalyticsResponse>("/analytics/user")
+      .then((raw) => {
+        if (!cancelled) setState({ status: "ready", data: normalize(raw) });
+      })
       .catch((e) => {
         if (cancelled) return;
         setState({
@@ -166,7 +204,6 @@ export default function UserOverview({ name }: { name: string }) {
           </div>
 
           <div className="grid gap-6 xl:grid-cols-3">
-            {/* Recent orders */}
             <Card className="xl:col-span-2">
               <CardHeader className="flex-row items-center justify-between">
                 <div>
@@ -228,7 +265,6 @@ export default function UserOverview({ name }: { name: string }) {
               </CardContent>
             </Card>
 
-            {/* Recent reviews */}
             <Card>
               <CardHeader className="flex-row items-center justify-between">
                 <div>
@@ -272,9 +308,11 @@ export default function UserOverview({ name }: { name: string }) {
                             ))}
                           </span>
                         </div>
-                        <p className="line-clamp-2 text-sm text-muted-foreground">
-                          {r.comment}
-                        </p>
+                        {r.comment && (
+                          <p className="line-clamp-2 text-sm text-muted-foreground">
+                            {r.comment}
+                          </p>
+                        )}
                         <p className="text-xs text-muted-foreground">
                           {format(new Date(r.createdAt), "dd MMM yyyy")}
                         </p>
