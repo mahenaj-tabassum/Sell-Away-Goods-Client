@@ -4,7 +4,7 @@ import Logo from "./Logo";
 import DesktopNav from "./DesktopNav";
 import MobileNav from "./MobileNav";
 import NavbarAuth from "./NavbarAuth";
-import { useScrolled } from "@/Hooks/useScrolled";
+import { useScrolled } from "@/hooks/useScrolled";
 import { cn } from "@/lib/utils";
 
 const Navbar = () => {

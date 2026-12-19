@@ -38,7 +38,7 @@ const PIECES: FurniturePiece[] = [
 
 export default function HeroSection() {
   return (
-    <section className="relative isolate flex min-h-160 items-center justify-center overflow-hidden bg-hero px-4 pb-40 pt-36 text-center md:min-h-[min(100svh,780px)] md:pb-0 md:pt-20">
+    <section className="relative isolate -mt-18 flex min-h-160 items-center justify-center overflow-hidden bg-hero px-4 pb-40 pt-36 text-center md:min-h-[min(100svh,780px)] md:pb-0 md:pt-20">
       {/* ---------- Background: optional photo -> furniture art -> scrim ---------- */}
       {c.backgroundImage && (
         <Image

@@ -22,7 +22,7 @@ import {
 import Logo from "@/components/Shared/Logo";
 import ThemeToggle from "@/components/Shared/ThemeToggle";
 import UserMenu, { type MenuUser } from "@/components/Shared/UserMenu";
-import { useSignOut } from "@/Hooks/useSignOut";
+import { useSignOut } from "@/hooks/useSignOut";
 import { getSidebarNav } from "@/lib/account-menu";
 import { getDashboardPath } from "@/lib/navigation";
 import { ROUTES } from "@/lib/constants";

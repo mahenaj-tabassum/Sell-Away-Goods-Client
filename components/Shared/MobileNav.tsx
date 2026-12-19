@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Logo from "./Logo";
 import SearchBar from "./SearchBar";
 import ThemeToggle from "./ThemeToggle";
-import { useSignOut } from "@/Hooks/useSignOut";
+import { useSignOut } from "@/hooks/useSignOut";
 import { getAccountMenu } from "@/lib/account-menu";
 import { useSession } from "@/lib/auth-client";
 import { NAV_LINKS, ROUTES } from "@/lib/constants";

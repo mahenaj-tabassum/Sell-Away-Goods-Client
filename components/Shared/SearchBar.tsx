@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
-import { useEscapeKey } from "@/Hooks/useEscapeKey";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 type SearchBarProps = {
   /** When provided, shows an X button and closes on Escape. */

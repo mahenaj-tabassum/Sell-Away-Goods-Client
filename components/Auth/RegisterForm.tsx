@@ -86,7 +86,7 @@ export default function RegisterForm() {
           ? "Account created! Your seller application is pending admin approval."
           : "Account created. Welcome aboard!",
       );
-      router.replace(selling ? ROUTES.dashboardSeller : ROUTES.dashboardUser);
+      router.replace(selling ? ROUTES.sellerStatus : ROUTES.dashboardUser);
       router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong.");

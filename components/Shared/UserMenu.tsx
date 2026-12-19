@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useSignOut } from "@/Hooks/useSignOut";
+import { useSignOut } from "@/hooks/useSignOut";
 import { getAccountMenu } from "@/lib/account-menu";
 import { getInitials } from "@/lib/utils";
 
