@@ -1,7 +1,8 @@
 import { NavLinkItem } from "@/types/navigation";
 
 export const SITE = {
-  name: "SellAwayGoods",
+  name: "Sell Away Goods",
+  assistantName: "Sell Away Goods Assistant",
   description:
     "Buy and sell pre-owned goods with verified sellers, moderated listings and secure payments.",
 } as const;
@@ -15,10 +16,12 @@ export const ROUTES = {
   login: "/login",
   register: "/register",
   becomeSeller: "/become-seller",
+  unauthorized: "/unauthorized",
   dashboard: "/dashboard",
   dashboardUser: "/dashboard/user",
   dashboardSeller: "/dashboard/seller",
   dashboardAdmin: "/dashboard/admin",
+  becomeSellerForm: "/dashboard/user/become-seller",
 } as const;
 
 export const NAV_LINKS: NavLinkItem[] = [
@@ -33,7 +36,7 @@ export const HERO_CONTENT = {
   titleStart: "Give Pre-Owned Goods a",
   titleAccent: "Second Life",
   description:
-    "Buy and Sell second-hand furniture and more with verified sellers, moderated listings and secure payments",
+    "Buy and sell second-hand phones, laptops, bikes, books and more with verified sellers, moderated listings and secure payments.",
   primaryCTA: {
     label: "Start Selling",
     href: ROUTES.becomeSeller,

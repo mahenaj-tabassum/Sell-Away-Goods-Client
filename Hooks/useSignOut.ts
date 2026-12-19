@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
+import { clearTokenCache } from "@/lib/api";
 import { signOut } from "@/lib/auth-client";
 
 export function useSignOut() {
@@ -17,6 +18,7 @@ export function useSignOut() {
       setLoading(false);
       return;
     }
+    clearTokenCache();
     toast.success("You have been logged out");
     router.replace("/");
     router.refresh();

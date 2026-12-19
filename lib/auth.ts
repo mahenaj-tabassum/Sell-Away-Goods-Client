@@ -17,7 +17,6 @@ export const auth = betterAuth({
     autoSignIn: true,
   },
 
-  // Optional Google login (only enabled when keys exist)
   socialProviders: process.env.GOOGLE_CLIENT_ID
     ? {
         google: {
@@ -28,10 +27,10 @@ export const auth = betterAuth({
     : undefined,
 
   user: {
-    modelName: "users", // matches the "users" collection in the brief
+    modelName: "users",
     fields: { image: "profileImage" },
     additionalFields: {
-      // `role` is accepted from the form but sanitised in the hook below
+      // Accepted from the form, but forced to "user" | "seller" in the hook below
       role: {
         type: "string",
         required: false,
@@ -62,7 +61,7 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Security: nobody can register as admin. Only "user" or "seller" pass.
+        // Nobody can register as admin. Only "user" or "seller" pass.
         before: async (user) => {
           const wantsToSell = (user as { role?: string }).role === "seller";
           return {
@@ -74,25 +73,11 @@ export const auth = betterAuth({
             },
           };
         },
-        // Seller sign-ups also create an auditable application for the admin
-        after: async (user) => {
-          if ((user as { role?: string }).role !== "seller") return;
-          await db.collection("sellerApplications").insertOne({
-            userId: user.id,
-            businessName:
-              (user as { businessName?: string }).businessName ?? "",
-            businessDescription: "",
-            nidOrDocument: "",
-            status: "pending",
-            reviewedBy: null,
-            reviewedAt: null,
-            createdAt: new Date(),
-          });
-        },
+        // NOTE: no "after" hook. The sellerApplications record is created by the
+        // Express API (POST /seller-applications) when the seller submits documents.
       },
     },
     session: {
-      // Banned users cannot start a session
       create: {
         before: async (session) => {
           const u = await db
@@ -109,15 +94,15 @@ export const auth = betterAuth({
   },
 
   plugins: [
-    // Issues JWTs + exposes /api/auth/jwks for the Express server (Challenge 3)
     jwt({
       jwt: {
+        issuer: process.env.BETTER_AUTH_URL,
+        audience: process.env.BETTER_AUTH_URL,
         expirationTime: "15m",
+        // Keep the payload minimal: role / sellerStatus here would go stale.
         definePayload: ({ user }) => ({
           id: user.id,
           email: user.email,
-          role: (user as { role?: string }).role,
-          sellerStatus: (user as { sellerStatus?: string }).sellerStatus,
         }),
       },
     }),
