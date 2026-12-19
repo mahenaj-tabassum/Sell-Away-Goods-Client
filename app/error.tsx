@@ -2,8 +2,11 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { House, RotateCw, TriangleAlert } from "lucide-react";
+import { House, RefreshCw } from "lucide-react";
+import ErrorArt from "@/components/illustrations/ErrorArt";
+import StatusScreen from "@/components/Shared/StatusScreen";
 import { Button } from "@/components/ui/button";
+import { ctaClass, outlineCtaClass } from "@/lib/button-styles";
 import { ROUTES } from "@/lib/constants";
 
 export default function Error({
@@ -18,48 +21,32 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="grid min-h-screen place-items-center bg-background px-4 py-16">
-      <div className="mx-auto flex max-w-md flex-col items-center text-center">
-        <span className="grid size-16 place-items-center rounded-2xl bg-destructive/10 text-destructive">
-          <TriangleAlert className="size-8" strokeWidth={2} />
-        </span>
-
-        <h1 className="mt-6 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Something went wrong
-        </h1>
-        <p className="mt-3 text-pretty text-base leading-relaxed text-muted-foreground">
-          We hit an unexpected problem while loading this page. You can try
-          again, or head back to the homepage.
-        </p>
-
-        {error.digest && (
-          <p className="mt-4 rounded-md bg-muted px-3 py-1.5 font-mono text-xs text-muted-foreground">
-            Error ID: {error.digest}
-          </p>
-        )}
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button
-            onClick={reset}
-            size="lg"
-            className="h-11 rounded-xl px-6 text-base font-semibold"
-          >
-            <RotateCw className="size-4" />
-            Try again
-          </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="h-11 rounded-xl border-primary px-6 text-base font-semibold text-primary hover:bg-primary/10 hover:text-primary"
-          >
-            <Link href={ROUTES.home}>
-              <House className="size-4" />
-              Back to home
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </main>
+    <StatusScreen
+      art={<ErrorArt />}
+      eyebrow="Something went wrong"
+      title="We hit an unexpected problem"
+      description={
+        <>
+          Please try again. If the problem continues, come back in a few
+          minutes.
+          {error.digest && (
+            <span className="mt-3 block text-xs">Error ID: {error.digest}</span>
+          )}
+        </>
+      }
+    >
+      <Button
+        size="lg"
+        onClick={reset}
+        className={`${ctaClass} cursor-pointer`}
+      >
+        <RefreshCw /> Try again
+      </Button>
+      <Button asChild size="lg" variant="outline" className={outlineCtaClass}>
+        <Link href={ROUTES.home}>
+          <House /> Back to home
+        </Link>
+      </Button>
+    </StatusScreen>
   );
 }

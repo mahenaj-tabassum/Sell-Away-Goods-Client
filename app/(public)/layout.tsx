@@ -5,7 +5,8 @@ const PublicLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
       <Navbar />
-      <main>{children}</main>
+      {/* navbar is fixed and 72px (h-18) tall */}
+      <main className="pt-18">{children}</main>
       <Footer />
     </>
   );

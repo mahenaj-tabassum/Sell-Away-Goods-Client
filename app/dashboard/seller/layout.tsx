@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import SellerStatus from "@/components/Dashboard/SellerStatus";
+import { ROUTES } from "@/lib/constants";
 import { getCurrentUser } from "@/lib/server-user";
 
 export default async function SellerDashboardLayout({
@@ -8,18 +8,12 @@ export default async function SellerDashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  if (user.role === "admin") redirect("/dashboard/admin");
-  if (user.role !== "seller") redirect("/unauthorized");
+  if (!user) redirect(ROUTES.login);
+  if (user.role === "admin") redirect(ROUTES.dashboardAdmin);
+  if (user.role !== "seller") redirect(ROUTES.unauthorized);
 
-  // pending / rejected sellers see a status page, never the seller pages
-  if (user.sellerStatus !== "approved") {
-    return (
-      <SellerStatus
-        status={user.sellerStatus === "rejected" ? "rejected" : "pending"}
-      />
-    );
-  }
+  // pending / rejected sellers: /seller-status lives OUTSIDE this layout, so no loop
+  if (user.sellerStatus !== "approved") redirect(ROUTES.sellerStatus);
 
   return <>{children}</>;
 }
