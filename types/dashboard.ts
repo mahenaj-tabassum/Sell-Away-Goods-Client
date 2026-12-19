@@ -1,11 +1,5 @@
-export type OrderStatus =
-  | "pending"
-  | "confirmed"
-  | "shipped"
-  | "delivered"
-  | "cancelled"
-  | "refunded";
-export type PaymentStatus = "unpaid" | "paid" | "failed" | "refunded";
+import type { OrderStatus, PaymentStatus } from "./order";
+export type { OrderStatus, PaymentStatus };
 
 /** Normalised shape the UI uses */
 export type RecentOrder = {

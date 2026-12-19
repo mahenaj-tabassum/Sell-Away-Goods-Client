@@ -31,7 +31,12 @@ export class ApiError extends Error {
   }
 }
 
-type Init = RequestInit & { auth?: boolean };
+type Init = RequestInit & {
+  /** attach the Bearer token (default true) */
+  auth?: boolean;
+  /** run the global redirects for 401/403 codes (default true) */
+  handleErrors?: boolean;
+};
 export type ApiResult<T> = { data: T; meta?: Meta; message?: string };
 
 /* ---------- token cache (JWT lives ~15 min) ---------- */
@@ -77,13 +82,48 @@ export function toQuery(params: Record<string, unknown>) {
   return s ? `?${s}` : "";
 }
 
+/* ---------- global error handler (Backend Guide §1.5) ---------- */
+const AUTH_CODES = new Set([
+  "NO_TOKEN",
+  "INVALID_TOKEN",
+  "USER_NOT_FOUND",
+  "TOKEN_EXPIRED", // only reaches here after the single retry failed
+]);
+
+function handleGlobalError(code?: string) {
+  if (typeof window === "undefined" || !code) return;
+  const { pathname, search } = window.location;
+  const go = (path: string) => {
+    if (pathname !== path) window.location.assign(path);
+  };
+
+  if (code === "ACCOUNT_BANNED") {
+    clearTokenCache();
+    authClient.signOut().finally(() => go("/banned"));
+  } else if (AUTH_CODES.has(code)) {
+    if (pathname === "/login" || pathname === "/register") return;
+    clearTokenCache();
+    authClient
+      .signOut()
+      .finally(() =>
+        window.location.assign(
+          `/login?redirect=${encodeURIComponent(pathname + search)}`,
+        ),
+      );
+  } else if (code === "FORBIDDEN_ROLE" || code === "FORBIDDEN_NOT_OWNER") {
+    go("/unauthorized");
+  } else if (code === "SELLER_NOT_APPROVED") {
+    go("/seller-status");
+  }
+}
+
 /* ---------- core request ---------- */
 export async function apiFull<T>(
   path: string,
   init: Init = {},
   canRetry = true,
 ): Promise<ApiResult<T>> {
-  const { auth = true, ...rest } = init;
+  const { auth = true, handleErrors = true, ...rest } = init;
   const token = auth ? await getToken() : null;
 
   const headers = new Headers(rest.headers);
@@ -111,6 +151,7 @@ export async function apiFull<T>(
   const json = await res.json().catch(() => null);
 
   if (!res.ok) {
+    // expired token: fetch a fresh one and retry exactly once
     if (
       res.status === 401 &&
       json?.code === "TOKEN_EXPIRED" &&
@@ -120,6 +161,7 @@ export async function apiFull<T>(
       await getToken(true);
       return apiFull<T>(path, init, false);
     }
+    if (handleErrors) handleGlobalError(json?.code);
     throw new ApiError(
       json?.message ?? "Something went wrong",
       res.status,

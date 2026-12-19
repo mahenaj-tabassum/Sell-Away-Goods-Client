@@ -17,6 +17,8 @@ export const ROUTES = {
   register: "/register",
   becomeSeller: "/become-seller",
   unauthorized: "/unauthorized",
+  banned: "/banned",
+  sellerStatus: "/seller-status",
   dashboard: "/dashboard",
   dashboardUser: "/dashboard/user",
   dashboardSeller: "/dashboard/seller",
