@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
-import PagePlaceholder from "@/components/Shared/PagePlaceholder";
+import { Suspense } from "react";
+import AdminReviews from "@/components/Admin/AdminReviews";
+import PageHeader from "@/components/Shared/PageHeader";
+import { TableSkeleton } from "@/components/Shared/Skeletons";
 
-export const metadata: Metadata = { title: "Admin Reviews" };
+export const metadata: Metadata = { title: "Manage reviews" };
 
 export default function AdminReviewsPage() {
-  return <PagePlaceholder title="Admin Reviews" />;
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Manage reviews"
+        description="Remove abusive or fraudulent reviews. Seller ratings update automatically."
+      />
+      <Suspense fallback={<TableSkeleton cols={7} />}>
+        <AdminReviews />
+      </Suspense>
+    </div>
+  );
 }
