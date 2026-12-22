@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
-import PagePlaceholder from "@/components/Shared/PagePlaceholder";
+import ProfileForm from "@/components/Profile/ProfileForm";
+import PageHeader from "@/components/Shared/PageHeader";
 
-export const metadata: Metadata = { title: "User Profile" };
+export const metadata: Metadata = { title: "Profile" };
 
 export default function UserProfilePage() {
-  return <PagePlaceholder title="User Profile" />;
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Profile"
+        description="Update your photo, name, phone and address."
+      />
+      <ProfileForm />
+    </div>
+  );
 }
