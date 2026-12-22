@@ -30,18 +30,21 @@ export const auth = betterAuth({
     modelName: "users",
     fields: { image: "profileImage" },
     additionalFields: {
-      // Accepted from the form, but forced to "user" | "seller" in the hook below
+      // Only a harmless hint from the register form ("buy" | "sell").
+      // The real role is decided on the server in the hook below.
+      accountType: {
+        type: "string",
+        required: false,
+        input: true,
+        returned: false,
+      },
+      // NEVER settable by the client (sign-up or update-user)
       role: {
         type: "string",
         required: false,
         defaultValue: "user",
-        input: true,
+        input: false,
       },
-      businessName: { type: "string", required: false, input: true },
-      businessDescription: { type: "string", required: false, input: true },
-      phone: { type: "string", required: false, input: true },
-      address: { type: "string", required: false, input: true },
-      // never settable by the client
       sellerStatus: { type: "string", required: false, input: false },
       isBanned: {
         type: "boolean",
@@ -55,21 +58,28 @@ export const auth = betterAuth({
         defaultValue: [],
         input: false,
       },
+      // normal profile fields
+      businessName: { type: "string", required: false, input: true },
+      businessDescription: { type: "string", required: false, input: true },
+      phone: { type: "string", required: false, input: true },
+      address: { type: "string", required: false, input: true },
     },
   },
 
   databaseHooks: {
     user: {
       create: {
-        // Nobody can register as admin. Only "user" or "seller" pass.
+        // Nobody can register as admin. Only "user" or "seller" are possible.
         before: async (user) => {
-          const wantsToSell = (user as { role?: string }).role === "seller";
+          const wantsToSell =
+            (user as { accountType?: string }).accountType === "sell";
           return {
             data: {
               ...user,
               role: wantsToSell ? "seller" : "user",
               sellerStatus: wantsToSell ? "pending" : undefined,
               isBanned: false,
+              accountType: undefined, // hint only, not meant to be stored
             },
           };
         },

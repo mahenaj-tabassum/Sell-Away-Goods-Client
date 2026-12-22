@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import { toast } from "react-toastify";
 import { Input } from "@/components/ui/input";
+import { clearTokenCache } from "@/lib/api";
 import { signIn } from "@/lib/auth-client";
 import { ROUTES } from "@/lib/constants";
 import { fadeUp } from "@/lib/motion";
@@ -42,6 +43,9 @@ export default function LoginForm({
       setLoading(false);
       return;
     }
+
+    // never reuse another user's cached API token
+    clearTokenCache();
 
     toast.success(`Welcome back, ${data.user.name.split(" ")[0]}!`);
     router.replace(redirectTo ?? getDashboardPath(data.user.role));

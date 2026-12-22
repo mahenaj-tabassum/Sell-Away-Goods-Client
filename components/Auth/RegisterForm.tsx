@@ -62,13 +62,13 @@ export default function RegisterForm() {
       );
       if (!image) throw new Error("Image upload failed.");
 
-      // 2. Create the account with the image URL
+      // 2. Create the account. The SERVER decides the role from `accountType`.
       const { data, error } = await signUp.email({
         name: values.name,
         email: values.email,
         password: values.password,
         image: image.url,
-        role: selling ? "seller" : "user",
+        accountType: selling ? "sell" : "buy",
         businessName: selling ? values.businessName : undefined,
       });
       clearTokenCache();

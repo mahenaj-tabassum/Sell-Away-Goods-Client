@@ -8,12 +8,18 @@ import { signIn } from "@/lib/auth-client";
 import { ROUTES } from "@/lib/constants";
 import { fadeUp } from "@/lib/motion";
 
+// Set NEXT_PUBLIC_GOOGLE_ENABLED=true only when GOOGLE_CLIENT_ID/SECRET are configured.
+const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true";
+
 export default function GoogleSection({
   redirectTo,
 }: {
   redirectTo?: string | null;
 }) {
   const [loading, setLoading] = useState(false);
+
+  // Google login is optional: hide the button (and the "or" divider) when it is off
+  if (!GOOGLE_ENABLED) return null;
 
   const onClick = async () => {
     setLoading(true);
