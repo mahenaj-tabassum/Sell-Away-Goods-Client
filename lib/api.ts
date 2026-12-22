@@ -1,35 +1,8 @@
 import { authClient } from "./auth-client";
+import { API_URL, ApiError, toQuery, type ApiResult } from "./api-shared";
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
-
-export type Meta = {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-};
-
-export type ApiFieldError = { field: string; message: string };
-
-export class ApiError extends Error {
-  status: number;
-  code?: string;
-  errors?: ApiFieldError[];
-  constructor(
-    message: string,
-    status: number,
-    code?: string,
-    errors?: ApiFieldError[],
-  ) {
-    super(message);
-    this.status = status;
-    this.code = code;
-    this.errors = errors;
-  }
-}
+export { API_URL, ApiError, toQuery };
+export type { ApiFieldError, ApiResult, Meta } from "./api-shared";
 
 type Init = RequestInit & {
   /** attach the Bearer token (default true) */
@@ -37,7 +10,6 @@ type Init = RequestInit & {
   /** run the global redirects for 401/403 codes (default true) */
   handleErrors?: boolean;
 };
-export type ApiResult<T> = { data: T; meta?: Meta; message?: string };
 
 /* ---------- token cache (JWT lives ~15 min) ---------- */
 let cached: { token: string; exp: number } | null = null;
@@ -66,21 +38,6 @@ async function getToken(force = false) {
 export const clearTokenCache = () => {
   cached = null;
 };
-
-/** Builds "?a=1&b=2". Empty / null / [] values are dropped (some endpoints 400 on them). */
-export function toQuery(params: Record<string, unknown>) {
-  const q = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null || value === "") continue;
-    if (Array.isArray(value)) {
-      if (value.length) q.set(key, value.join(","));
-      continue;
-    }
-    q.set(key, String(value));
-  }
-  const s = q.toString();
-  return s ? `?${s}` : "";
-}
 
 /* ---------- global error handler (Backend Guide §1.5) ---------- */
 const AUTH_CODES = new Set([
@@ -211,4 +168,30 @@ export async function uploadFile(path: UploadPath, file: File) {
     body,
     auth: path !== "/uploads/register-image", // no login yet at registration
   });
+}
+
+/** Token for XHR uploads */
+export const getAccessToken = () => getToken();
+
+/** Authenticated binary download (e.g. receipt PDF) */
+export async function apiBlob(path: string): Promise<Blob> {
+  const token = await getToken();
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  } catch {
+    throw new ApiError("We couldn't reach the server.", 0, "NETWORK_ERROR");
+  }
+  if (!res.ok) {
+    const json = await res.json().catch(() => null);
+    handleGlobalError(json?.code);
+    throw new ApiError(
+      json?.message ?? "Download failed",
+      res.status,
+      json?.code,
+    );
+  }
+  return res.blob();
 }

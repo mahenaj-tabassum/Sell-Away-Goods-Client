@@ -1,8 +1,6 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
+import { API_URL } from "@/lib/api-shared";
 
 /** GET from a Server Component. Returns `data`, or null on any failure. */
 export async function serverApi<T>(path: string): Promise<T | null> {
