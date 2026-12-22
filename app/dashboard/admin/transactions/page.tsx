@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
-import PagePlaceholder from "@/components/Shared/PagePlaceholder";
+import { Suspense } from "react";
+import AdminTransactions from "@/components/Admin/AdminTransactions";
+import PageHeader from "@/components/Shared/PageHeader";
+import { TableSkeleton } from "@/components/Shared/Skeletons";
 
-export const metadata: Metadata = { title: "Admin Transactions" };
+export const metadata: Metadata = { title: "Transactions" };
 
 export default function AdminTransactionsPage() {
-  return <PagePlaceholder title="Admin Transactions" />;
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Transactions"
+        description="Every payment on the platform, with revenue and refund totals."
+      />
+      <Suspense fallback={<TableSkeleton cols={8} />}>
+        <AdminTransactions />
+      </Suspense>
+    </div>
+  );
 }
