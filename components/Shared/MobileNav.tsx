@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LoaderCircle, LogOut, Menu } from "lucide-react";
+import NotificationBell from "@/components/Notifications/NotificationBell";
 import {
   Sheet,
   SheetContent,
@@ -18,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Logo from "./Logo";
 import SearchBar from "./SearchBar";
 import ThemeToggle from "./ThemeToggle";
+import { useMe } from "@/hooks/useMe";
 import { useSignOut } from "@/hooks/useSignOut";
 import { getAccountMenu } from "@/lib/account-menu";
 import { useSession } from "@/lib/auth-client";
@@ -30,11 +32,16 @@ export default function MobileNav() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { data: session, isPending } = useSession();
+  const me = useMe(session?.user.id);
   const { logout, loading } = useSignOut();
   const close = () => setOpen(false);
 
+  // /auth/me is the source of truth, the session may be stale
+  const role = me?.role ?? session?.user.role;
+
   return (
     <div className="flex items-center gap-1 lg:hidden">
+      {session && <NotificationBell />}
       <ThemeToggle />
 
       <Sheet open={open} onOpenChange={setOpen}>
@@ -87,7 +94,9 @@ export default function MobileNav() {
                   <div className="flex items-center gap-3">
                     <Avatar size="lg">
                       <AvatarImage
-                        src={session.user.image ?? undefined}
+                        src={
+                          me?.profileImage ?? session.user.image ?? undefined
+                        }
                         alt={session.user.name}
                       />
                       <AvatarFallback className="bg-accent font-semibold text-primary">
@@ -99,25 +108,23 @@ export default function MobileNav() {
                         {session.user.name}
                       </p>
                       <p className="truncate text-xs capitalize text-muted-foreground">
-                        {session.user.role ?? "user"}
+                        {role ?? "user"}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-0.5">
-                    {getAccountMenu(session.user.role).map(
-                      ({ label, href, icon: Icon }) => (
-                        <Link
-                          key={href}
-                          href={href}
-                          onClick={close}
-                          className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
-                        >
-                          <Icon className="size-4 text-muted-foreground" />
-                          {label}
-                        </Link>
-                      ),
-                    )}
+                    {getAccountMenu(role).map(({ label, href, icon: Icon }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={close}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
+                      >
+                        <Icon className="size-4 text-muted-foreground" />
+                        {label}
+                      </Link>
+                    ))}
                   </div>
 
                   <Button

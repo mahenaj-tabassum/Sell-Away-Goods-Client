@@ -5,6 +5,7 @@ import "./globals.css";
 import ThemeProvider from "@/components/Shared/ThemeProvider";
 import ToastProvider from "@/components/Shared/ToastProvider";
 import { SITE } from "@/lib/constants";
+import NotificationProvider from "@/components/Notifications/NotificationProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -38,7 +39,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen">
         <ThemeProvider>
-          {children}
+          <NotificationProvider>{children}</NotificationProvider>
           <ToastProvider />
         </ThemeProvider>
       </body>

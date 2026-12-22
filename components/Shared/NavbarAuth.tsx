@@ -4,13 +4,16 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useMe } from "@/hooks/useMe";
 import { useSession } from "@/lib/auth-client";
 import { ROUTES } from "@/lib/constants";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
+import NotificationBell from "@/components/Notifications/NotificationBell";
 
 export default function NavbarAuth() {
   const { data: session, isPending } = useSession();
+  const me = useMe(session?.user.id);
 
   return (
     <div className="hidden items-center gap-2 lg:flex">
@@ -20,7 +23,17 @@ export default function NavbarAuth() {
         // keeps the layout stable so the navbar doesn't jump after hydration
         <Skeleton className="size-10 rounded-full" />
       ) : session ? (
-        <UserMenu user={session.user} />
+        <>
+          <NotificationBell />
+          <UserMenu
+            user={{
+              ...session.user,
+              // /auth/me is the source of truth, the session may be stale
+              role: me?.role ?? session.user.role,
+              image: me?.profileImage ?? session.user.image,
+            }}
+          />
+        </>
       ) : (
         <>
           <Button

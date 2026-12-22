@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LoaderCircle, LogOut, Store } from "lucide-react";
+import NotificationBell from "@/components/Notifications/NotificationBell";
 import {
   Sidebar,
   SidebarContent,
@@ -24,7 +25,6 @@ import ThemeToggle from "@/components/Shared/ThemeToggle";
 import UserMenu, { type MenuUser } from "@/components/Shared/UserMenu";
 import { useSignOut } from "@/hooks/useSignOut";
 import { getSidebarNav } from "@/lib/account-menu";
-import { getDashboardPath } from "@/lib/navigation";
 import { ROUTES } from "@/lib/constants";
 
 function AppSidebar({ role }: { role?: string | null }) {
@@ -32,10 +32,12 @@ function AppSidebar({ role }: { role?: string | null }) {
   const { setOpenMobile } = useSidebar();
   const { logout, loading } = useSignOut();
   const items = getSidebarNav(role);
-  const base = getDashboardPath(role);
 
-  const isActive = (href: string) =>
-    pathname === href || (href !== base && pathname.startsWith(href));
+  // Only the most specific (longest) matching link is active.
+  const activeHref = items
+    .map((i) => i.href)
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
 
   return (
     <Sidebar>
@@ -54,7 +56,7 @@ function AppSidebar({ role }: { role?: string | null }) {
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton
                     asChild
-                    isActive={isActive(href)}
+                    isActive={href === activeHref}
                     size="lg"
                     className="gap-3 rounded-lg px-3"
                   >
@@ -111,6 +113,7 @@ export default function DashboardShell({
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <NotificationBell />
             <ThemeToggle />
             <UserMenu user={user} />
           </div>

@@ -5,11 +5,12 @@ import { ROUTES, SITE } from "@/lib/constants";
 
 type LogoProps = {
   className?: string;
+  textClassName?: string;
   showText?: boolean;
   onClick?: () => void;
 };
 
-const Logo = ({ className, showText = true, onClick }: LogoProps) => {
+const Logo = ({ className, textClassName, showText = true, onClick }: LogoProps) => {
   return (
     <Link
       href={ROUTES.home}
@@ -21,7 +22,12 @@ const Logo = ({ className, showText = true, onClick }: LogoProps) => {
         <Tag className="size-5" strokeWidth={2.2} />
       </span>
       {showText && (
-        <span className="font-heading text-[22px] font-bold tracking-tight text-foreground">
+        <span
+          className={cn(
+            "font-heading text-[22px] font-bold tracking-tight text-foreground",
+            textClassName,
+          )}
+        >
           {SITE.name}
         </span>
       )}
