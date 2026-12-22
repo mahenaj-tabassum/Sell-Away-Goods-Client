@@ -1,0 +1,175 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { ArrowUp, Eraser, ShieldCheck, X } from "lucide-react";
+import AssistantArt from "@/components/illustrations/AssistantArt";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import type { useAssistantChat } from "@/hooks/useAssistantChat";
+import { SITE } from "@/lib/constants";
+import { getStarters } from "@/services/assistant";
+import AssistantAvatar from "./AssistantAvatar";
+import ChatMessage from "./ChatMessage";
+import TypingIndicator from "./TypingIndicator";
+
+const FALLBACK_STARTERS = [
+  "I need a used phone under 30000",
+  "How does secure payment work?",
+  "How do I become a seller?",
+];
+
+type Props = {
+  chat: ReturnType<typeof useAssistantChat>;
+  onClose: () => void;
+};
+
+export default function AssistantChat({ chat, onClose }: Props) {
+  const { messages, loading, send, retry, clear } = chat;
+  const [text, setText] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  const starters = useApiQuery("assistant-starters", getStarters);
+  const chips = starters.data?.length ? starters.data : FALLBACK_STARTERS;
+
+  useEffect(() => {
+    const t = setTimeout(() => inputRef.current?.focus(), 250);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [messages, loading]);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!text.trim() || loading) return;
+    send(text);
+    setText("");
+  };
+
+  // on phones, close the panel when a listing is opened
+  const onNavigate = () => {
+    if (window.innerWidth < 640) onClose();
+  };
+
+  return (
+    <motion.section
+      role="dialog"
+      aria-label={SITE.assistantName}
+      initial={{ opacity: 0, y: 16, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 16, scale: 0.97 }}
+      transition={{ duration: 0.22 }}
+      className="fixed bottom-24 right-4 z-40 flex h-[min(36rem,calc(100dvh-7.5rem))] w-[min(24rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border bg-background shadow-xl"
+    >
+      {/* header */}
+      <header className="flex items-center gap-3 border-b bg-hero px-4 py-3">
+        <AssistantAvatar className="size-9" />
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate font-heading text-base font-semibold">
+            {SITE.assistantName}
+          </h2>
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <ShieldCheck className="size-3.5 text-primary" /> Real listings only
+          </p>
+        </div>
+        {messages.length > 0 && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Clear conversation"
+            onClick={clear}
+            disabled={loading}
+            className="cursor-pointer"
+          >
+            <Eraser />
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Close assistant"
+          onClick={onClose}
+          className="cursor-pointer"
+        >
+          <X />
+        </Button>
+      </header>
+
+      {/* messages */}
+      <div
+        className="flex-1 space-y-4 overflow-y-auto px-4 py-4"
+        aria-live="polite"
+      >
+        {messages.length === 0 ? (
+          <div className="flex flex-col items-center text-center">
+            <div className="w-36">
+              <AssistantArt />
+            </div>
+            <h3 className="mt-2 font-heading text-lg font-semibold">
+              Hi! What are you looking for?
+            </h3>
+            <p className="mt-1 max-w-xs text-pretty text-sm text-muted-foreground">
+              Describe an item, a budget or a place, or ask how buying and
+              selling works.
+            </p>
+            <ul className="mt-5 flex flex-wrap justify-center gap-2">
+              {chips.map((s) => (
+                <li key={s}>
+                  <button
+                    type="button"
+                    onClick={() => send(s)}
+                    className="cursor-pointer rounded-full border border-primary/30 bg-accent px-3 py-1.5 text-sm font-medium transition-colors hover:border-primary"
+                  >
+                    {s}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          messages.map((m) => (
+            <ChatMessage
+              key={m.id}
+              message={m}
+              onRetry={retry}
+              onNavigate={onNavigate}
+            />
+          ))
+        )}
+        {loading && <TypingIndicator />}
+        <div ref={bottomRef} />
+      </div>
+
+      {/* input */}
+      <form onSubmit={submit} className="border-t bg-card p-3">
+        <div className="flex items-center gap-2">
+          <Input
+            ref={inputRef}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={500}
+            placeholder="e.g. used phone under 30000 in Dhaka"
+            aria-label="Message the assistant"
+            className="h-11 rounded-full border-primary bg-background px-4 md:text-sm"
+          />
+          <Button
+            type="submit"
+            size="icon-lg"
+            aria-label="Send message"
+            disabled={loading || !text.trim()}
+            className="size-11 shrink-0 cursor-pointer rounded-full bg-sun text-sun-foreground hover:bg-sun/90"
+          >
+            <ArrowUp className="size-5" />
+          </Button>
+        </div>
+        <p className="mt-2 text-center text-[11px] text-muted-foreground">
+          The assistant only suggests listings that exist on the marketplace.
+        </p>
+      </form>
+    </motion.section>
+  );
+}
