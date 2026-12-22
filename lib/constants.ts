@@ -19,6 +19,8 @@ export const ROUTES = {
   unauthorized: "/unauthorized",
   banned: "/banned",
   sellerStatus: "/seller-status",
+  terms: "/terms",
+  privacy: "/privacy",
   dashboard: "/dashboard",
   dashboardUser: "/dashboard/user",
   dashboardSeller: "/dashboard/seller",
@@ -58,3 +60,17 @@ export const HERO_AVATARS = [
   { initials: "TK", color: "#F2C48D" },
   { initials: "+", color: "#B9E0CF" },
 ];
+
+export const CONTACT = {
+  email: "support@sellawaygoods.com",
+  phone: "+880 1700-000000",
+  address: "Chattogram, Bangladesh",
+  hours: "Sat – Thu, 10:00 AM – 6:00 PM",
+} as const;
+
+export const SOCIALS = [
+  { label: "X", href: "https://x.com/" },
+  { label: "Facebook", href: "https://facebook.com/" },
+  { label: "Instagram", href: "https://instagram.com/" },
+  { label: "LinkedIn", href: "https://linkedin.com/" },
+] as const;

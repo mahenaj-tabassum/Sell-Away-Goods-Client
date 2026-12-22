@@ -16,3 +16,9 @@ export const safeRedirect = (value?: string | null) => {
   if (/^\/(login|register)(\/|\?|$)/.test(value)) return null;
   return value;
 };
+
+/** Where a buyer's order lives. Admins use the admin orders list. */
+export const getOrderPath = (role?: string | null, id?: string) => {
+  if (role === "admin") return "/dashboard/admin/orders";
+  return id ? `/dashboard/user/orders/${id}` : "/dashboard/user/orders";
+};
