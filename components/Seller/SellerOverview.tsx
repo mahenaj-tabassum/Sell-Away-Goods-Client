@@ -180,7 +180,7 @@ export default function SellerOverview({ name }: { name: string }) {
       </div>
 
       <Card>
-        <CardHeader className="flex-row items-center justify-between">
+        <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-lg">Recent orders</CardTitle>
             <CardDescription>Latest orders for your listings</CardDescription>

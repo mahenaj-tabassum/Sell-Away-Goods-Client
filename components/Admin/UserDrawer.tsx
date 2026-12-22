@@ -87,9 +87,7 @@ export default function UserDrawer({ id, onClose, onAction }: Props) {
               image={user.profileImage}
             />
             <div className="flex flex-wrap gap-1.5">
-              <StatusBadge
-                status={user.role === "admin" ? "approved" : user.role}
-              />
+              <StatusBadge status={user.role} />
               {user.sellerStatus && <StatusBadge status={user.sellerStatus} />}
               {user.isBanned && <StatusBadge status="banned" />}
             </div>

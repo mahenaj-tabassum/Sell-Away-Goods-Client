@@ -15,21 +15,30 @@ export default function NavbarAuth() {
   const { data: session, isPending } = useSession();
   const me = useMe(session?.user.id);
 
+  // Actual role is used to determine the effective menu role.
+  const actualRole = me?.role ?? session?.user.role;
+
+  // Pending/rejected sellers should see buyer navigation.
+  const menuRole =
+    actualRole === "seller" && me?.sellerStatus !== "approved"
+      ? "user"
+      : actualRole;
+
   return (
     <div className="hidden items-center gap-2 lg:flex">
       <ThemeToggle />
 
       {isPending ? (
-        // keeps the layout stable so the navbar doesn't jump after hydration
+        // Keeps the layout stable so the navbar doesn't jump after hydration.
         <Skeleton className="size-10 rounded-full" />
       ) : session ? (
         <>
           <NotificationBell />
+
           <UserMenu
             user={{
               ...session.user,
-              // /auth/me is the source of truth, the session may be stale
-              role: me?.role ?? session.user.role,
+              role: menuRole,
               image: me?.profileImage ?? session.user.image,
             }}
           />

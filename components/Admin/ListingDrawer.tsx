@@ -126,7 +126,9 @@ export default function ListingDrawer({ id, onClose, onAction }: Props) {
               <StatusBadge
                 status={removed ? "removed" : (l.status ?? "pending")}
               />
-              {l.isFeatured && <StatusBadge status="approved" />}
+              {l.isFeatured && (
+                <span className="text-xs font-semibold text-sun">Featured</span>
+              )}
               {l.isFeatured && (
                 <span className="text-xs font-semibold text-sun">Featured</span>
               )}

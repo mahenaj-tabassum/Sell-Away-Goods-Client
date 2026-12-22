@@ -261,7 +261,7 @@ export default function AdminOverview({ name }: { name: string }) {
       </div>
 
       <Card>
-        <CardHeader className="flex-row items-center justify-between">
+        <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-lg">Top sellers</CardTitle>
             <CardDescription>Ranked by revenue</CardDescription>

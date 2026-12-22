@@ -34,10 +34,17 @@ export default function MobileNav() {
   const { data: session, isPending } = useSession();
   const me = useMe(session?.user.id);
   const { logout, loading } = useSignOut();
+
   const close = () => setOpen(false);
 
-  // /auth/me is the source of truth, the session may be stale
-  const role = me?.role ?? session?.user.role;
+  // Get the actual role from the latest available user information.
+  const actualRole = me?.role ?? session?.user.role;
+
+  // Pending/rejected sellers retain buyer navigation.
+  const role =
+    actualRole === "seller" && me?.sellerStatus !== "approved"
+      ? "user"
+      : actualRole;
 
   return (
     <div className="flex items-center gap-1 lg:hidden">
@@ -58,6 +65,7 @@ export default function MobileNav() {
                 <Logo onClick={close} />
               </div>
             </SheetTitle>
+
             <SheetDescription className="sr-only">
               Site navigation
             </SheetDescription>
@@ -69,6 +77,7 @@ export default function MobileNav() {
             <nav aria-label="Mobile" className="flex flex-col gap-1">
               {NAV_LINKS.map((link) => {
                 const active = isActivePath(pathname, link.href);
+
                 return (
                   <Link
                     key={link.href}
@@ -99,14 +108,17 @@ export default function MobileNav() {
                         }
                         alt={session.user.name}
                       />
+
                       <AvatarFallback className="bg-accent font-semibold text-primary">
                         {getInitials(session.user.name)}
                       </AvatarFallback>
                     </Avatar>
+
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">
                         {session.user.name}
                       </p>
+
                       <p className="truncate text-xs capitalize text-muted-foreground">
                         {role ?? "user"}
                       </p>
@@ -149,6 +161,7 @@ export default function MobileNav() {
                       Login
                     </Link>
                   </Button>
+
                   <Button asChild size="lg">
                     <Link href={ROUTES.register} onClick={close}>
                       Register

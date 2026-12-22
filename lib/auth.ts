@@ -2,9 +2,9 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
-import { APIError } from "better-auth/api";
 import { ObjectId } from "mongodb";
 import { db, mongoClient } from "./mongodb";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client: mongoClient }),
@@ -17,6 +17,27 @@ export const auth = betterAuth({
     autoSignIn: true,
   },
 
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      const paths = ["/sign-up/email", "/reset-password", "/change-password"];
+
+      if (!paths.includes(ctx.path)) return;
+
+      const pw = ctx.body?.newPassword ?? ctx.body?.password ?? "";
+
+      if (
+        typeof pw !== "string" ||
+        pw.length < 6 ||
+        !/[A-Z]/.test(pw) ||
+        !/[a-z]/.test(pw)
+      ) {
+        throw new APIError("BAD_REQUEST", {
+          message:
+            "Password needs 6+ characters with upper and lowercase letters",
+        });
+      }
+    }),
+  },
   socialProviders: process.env.GOOGLE_CLIENT_ID
     ? {
         google: {

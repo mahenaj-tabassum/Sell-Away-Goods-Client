@@ -205,7 +205,7 @@ export default function UserOverview({ name }: { name: string }) {
 
           <div className="grid gap-6 xl:grid-cols-3">
             <Card className="xl:col-span-2">
-              <CardHeader className="flex-row items-center justify-between">
+              <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="text-lg">Recent orders</CardTitle>
                   <CardDescription>Your latest purchases</CardDescription>
@@ -266,7 +266,7 @@ export default function UserOverview({ name }: { name: string }) {
             </Card>
 
             <Card>
-              <CardHeader className="flex-row items-center justify-between">
+              <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="text-lg">Recent reviews</CardTitle>
                   <CardDescription>What you told sellers</CardDescription>

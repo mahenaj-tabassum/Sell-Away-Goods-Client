@@ -12,13 +12,18 @@ export default async function DashboardLayout({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const { name, email, image, role } = user;
+  const { name, email, image, role, sellerStatus } = user;
+
+  // Pending/rejected sellers use buyer navigation.
+  const menuRole =
+    role === "seller" && sellerStatus !== "approved" ? "user" : role;
 
   return (
     <WishlistProvider>
-      <DashboardShell user={{ name, email, image, role }}>
+      <DashboardShell user={{ name, email, image, role: menuRole }}>
         {children}
       </DashboardShell>
+
       {role !== "admin" && <AssistantButton />}
     </WishlistProvider>
   );
