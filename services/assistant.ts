@@ -7,7 +7,10 @@ import type {
 } from "@/types/assistant";
 
 // handleErrors:false so a guest never gets redirected to /login by the global handler
-const opts = { handleErrors: false } as const;
+const opts = {
+  auth: false,
+  handleErrors: false,
+} as const;
 
 type StartersPayload = {
   prompts?: unknown[]; // Backend Guide §5.15: data.prompts[]
