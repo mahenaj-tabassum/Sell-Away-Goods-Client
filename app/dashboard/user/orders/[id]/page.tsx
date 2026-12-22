@@ -1,8 +1,19 @@
 import type { Metadata } from "next";
-import PagePlaceholder from "@/components/Shared/PagePlaceholder";
+import OrderDetailView from "@/components/Orders/OrderDetailView";
 
-export const metadata: Metadata = { title: "User Orders Detail" };
+export const metadata: Metadata = { title: "Order details" };
 
-export default function UserOrdersDetailPage() {
-  return <PagePlaceholder title="User Orders Detail" />;
+export default async function UserOrderDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return (
+    <OrderDetailView
+      orderId={id}
+      backHref="/dashboard/user/orders"
+      backLabel="Back to my orders"
+    />
+  );
 }
