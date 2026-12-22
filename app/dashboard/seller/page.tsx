@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import PagePlaceholder from "@/components/Shared/PagePlaceholder";
+import SellerOverview from "@/components/Seller/SellerOverview";
+import { getCurrentUser } from "@/lib/server-user";
 
-export const metadata: Metadata = { title: "Seller Overview" };
+export const metadata: Metadata = { title: "Seller Dashboard" };
 
-export default function SellerOverviewPage() {
-  return <PagePlaceholder title="Seller Overview" />;
+export default async function SellerDashboardPage() {
+  const user = await getCurrentUser();
+  return <SellerOverview name={user?.name.split(" ")[0] ?? "there"} />;
 }
