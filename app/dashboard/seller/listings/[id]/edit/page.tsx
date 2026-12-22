@@ -1,8 +1,22 @@
 import type { Metadata } from "next";
-import PagePlaceholder from "@/components/Shared/PagePlaceholder";
+import EditListingLoader from "@/components/Seller/EditListingLoader";
+import PageHeader from "@/components/Shared/PageHeader";
 
-export const metadata: Metadata = { title: "Seller Listings Edit" };
+export const metadata: Metadata = { title: "Edit listing" };
 
-export default function SellerListingsEditPage() {
-  return <PagePlaceholder title="Seller Listings Edit" />;
+export default async function EditListingPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Edit listing"
+        description="Update details or photos. Approved listings return to review after you save."
+      />
+      <EditListingLoader id={id} />
+    </div>
+  );
 }
