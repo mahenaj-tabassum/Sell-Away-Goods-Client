@@ -27,6 +27,9 @@
   --ring: #0f6b4f;
   --fur: #cfdcd1;
 
+  --footer: #12261e;
+  --footer-foreground: #eef1e6;
+
   --chart-1: #0f6b4f;
   --chart-2: #b45309;
   --chart-3: #34b88a;
@@ -68,6 +71,9 @@
   --input: #24352d;
   --ring: #34b88a;
   --fur: #1b3328;
+
+  --footer: #0a130f;
+  --footer-foreground: #eef1e6;
 
   --chart-1: #34b88a;
   --chart-2: #f59e0b;
@@ -112,6 +118,9 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-fur: var(--fur);
+
+  --color-footer: var(--footer);
+  --color-footer-foreground: var(--footer-foreground);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
