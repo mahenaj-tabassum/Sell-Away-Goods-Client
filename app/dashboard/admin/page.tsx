@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import PagePlaceholder from "@/components/Shared/PagePlaceholder";
+import AdminOverview from "@/components/Admin/AdminOverview";
+import { getCurrentUser } from "@/lib/server-user";
 
-export const metadata: Metadata = { title: "Admin Overview" };
+export const metadata: Metadata = { title: "Admin Dashboard" };
 
-export default function AdminOverviewPage() {
-  return <PagePlaceholder title="Admin Overview" />;
+export default async function AdminDashboardPage() {
+  const user = await getCurrentUser();
+  return <AdminOverview name={user?.name.split(" ")[0] ?? "there"} />;
 }
