@@ -98,6 +98,8 @@ export const approveApplication = (id: string) =>
   send(`/seller-applications/${id}/approve`, "PATCH");
 export const rejectApplication = (id: string, reason: string) =>
   send(`/seller-applications/${id}/reject`, "PATCH", { reason });
+export const deleteApplication = (id: string) =>
+  send(`/seller-applications/${id}`, "DELETE");
 
 /** Documents are private: fetch with the Bearer header and show through a Blob URL */
 export function fetchDocument(ref: string) {

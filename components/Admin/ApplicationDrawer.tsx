@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, X, Trash2 } from "lucide-react";
 import StatusBadge from "@/components/Dashboard/Shared/StatusBadge";
 import ConfirmDialog from "@/components/Shared/ConfirmDialog";
 import ErrorState from "@/components/Shared/ErrorState";
@@ -15,6 +15,7 @@ import {
   approveApplication,
   getApplication,
   rejectApplication,
+  deleteApplication,
 } from "@/services/admin";
 import DetailList from "./DetailList";
 import DocumentViewer from "./DocumentViewer";
@@ -25,7 +26,9 @@ type Props = { id: string; onClose: () => void; onDone: () => void };
 
 export default function ApplicationDrawer({ id, onClose, onDone }: Props) {
   const q = useApiQuery(`admin-application:${id}`, () => getApplication(id));
-  const [dialog, setDialog] = useState<"approve" | "reject" | null>(null);
+  const [dialog, setDialog] = useState<"approve" | "reject" | "delete" | null>(
+    null,
+  );
   const done = () => {
     onDone();
     onClose();
@@ -37,24 +40,37 @@ export default function ApplicationDrawer({ id, onClose, onDone }: Props) {
   const pending = app?.status === "pending";
   const reason = app?.rejectionReason ?? app?.reason ?? app?.adminNote;
 
-  const footer = pending && (
+  const footer = app && (
     <>
-      <Button
-        onClick={() => setDialog("approve")}
-        className="cursor-pointer gap-1.5"
-      >
-        <Check /> Approve
-      </Button>
-      <Button
-        variant="destructive"
-        onClick={() => setDialog("reject")}
-        className="cursor-pointer gap-1.5"
-      >
-        <X /> Reject
-      </Button>
+      {!applicant ? (
+        <Button
+          variant="destructive"
+          onClick={() => setDialog("delete")}
+          className="cursor-pointer gap-1.5"
+        >
+          <Trash2 className="h-4 w-4" />
+          Delete application
+        </Button>
+      ) : pending ? (
+        <>
+          <Button
+            onClick={() => setDialog("approve")}
+            className="cursor-pointer gap-1.5"
+          >
+            <Check /> Approve
+          </Button>
+
+          <Button
+            variant="destructive"
+            onClick={() => setDialog("reject")}
+            className="cursor-pointer gap-1.5"
+          >
+            <X /> Reject
+          </Button>
+        </>
+      ) : null}
     </>
   );
-
   return (
     <>
       <EntityDrawer
@@ -153,6 +169,16 @@ export default function ApplicationDrawer({ id, onClose, onDone }: Props) {
             "Application rejected",
           )()
         }
+      />
+
+      <ConfirmDialog
+        open={dialog === "delete"}
+        onOpenChange={(o) => !o && setDialog(null)}
+        destructive
+        title="Delete this application?"
+        description="The applicant account no longer exists. This will permanently delete the seller application."
+        confirmLabel="Delete application"
+        onConfirm={run(() => deleteApplication(id), "Application deleted")}
       />
     </>
   );
