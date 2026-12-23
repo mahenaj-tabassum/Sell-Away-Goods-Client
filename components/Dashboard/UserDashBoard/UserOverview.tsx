@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
+import { DistributionDonut } from "@/components/Charts/AdminCharts";
+import { toDistribution, type Distribution } from "@/lib/analytics-utils";
 import {
   CircleAlert,
   Heart,
@@ -40,26 +42,33 @@ import StatCard from "../Shared/StatCard";
 import StatusBadge from "../Shared/StatusBadge";
 import WelcomeBanner from "./WelcomeBanner";
 
+type Overview = UserOverviewData & {
+  orderDist: ReturnType<typeof toDistribution>;
+};
+
 type State =
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; data: UserOverviewData };
+  | { status: "ready"; data: Overview };
 
 const titleOf = (x: {
+  listingSnapshot?: { title?: string };
   listingTitle?: string;
   listing?: { title?: string };
   listingId?: { title?: string } | string;
 }) =>
+  x.listingSnapshot?.title ??
   x.listingTitle ??
   x.listing?.title ??
   (typeof x.listingId === "object" ? x.listingId?.title : undefined) ??
   "Listing";
 
-function normalize(raw: UserAnalyticsResponse): UserOverviewData {
+function normalize(raw: UserAnalyticsResponse): Overview {
   return {
     totalOrders: raw.stats?.totalOrders ?? 0,
     totalSpent: raw.stats?.totalSpent ?? 0,
     wishlistCount: raw.stats?.wishlistCount ?? 0,
+
     recentOrders: (raw.recentOrders ?? []).map((o) => ({
       _id: String(o._id),
       listingTitle: titleOf(o),
@@ -68,6 +77,7 @@ function normalize(raw: UserAnalyticsResponse): UserOverviewData {
       paymentStatus: o.paymentStatus ?? "unpaid",
       createdAt: o.createdAt ?? new Date().toISOString(),
     })),
+
     recentReviews: (raw.recentReviews ?? []).map((r) => ({
       _id: String(r._id),
       listingTitle: titleOf(r),
@@ -75,6 +85,11 @@ function normalize(raw: UserAnalyticsResponse): UserOverviewData {
       comment: r.comment ?? "",
       createdAt: r.createdAt ?? new Date().toISOString(),
     })),
+
+    orderDist: toDistribution(
+      (raw.stats as { ordersByStatus?: Distribution } | undefined)
+        ?.ordersByStatus,
+    ),
   };
 }
 
@@ -95,15 +110,19 @@ function EmptyState({
           { name: "bag", className: "-bottom-3 -right-2 w-20 opacity-60" },
         ]}
       />
+
       <span className="relative grid size-12 place-items-center rounded-full bg-accent text-primary">
         <PackageOpen className="size-6" />
       </span>
+
       <h3 className="relative mt-3 font-heading text-lg font-semibold">
         {title}
       </h3>
+
       <p className="relative mt-1 max-w-xs text-sm text-muted-foreground">
         {text}
       </p>
+
       {action && (
         <Button asChild className="relative mt-4 rounded-xl">
           <Link href={action.href}>{action.label}</Link>
@@ -121,6 +140,7 @@ function OverviewSkeleton() {
           <Skeleton key={i} className="h-28 rounded-xl" />
         ))}
       </div>
+
       <div className="grid gap-6 xl:grid-cols-3">
         <Skeleton className="h-80 rounded-xl xl:col-span-2" />
         <Skeleton className="h-80 rounded-xl" />
@@ -135,12 +155,16 @@ export default function UserOverview({ name }: { name: string }) {
 
   useEffect(() => {
     let cancelled = false;
+
     api<UserAnalyticsResponse>("/analytics/user")
       .then((raw) => {
-        if (!cancelled) setState({ status: "ready", data: normalize(raw) });
+        if (!cancelled) {
+          setState({ status: "ready", data: normalize(raw) });
+        }
       })
       .catch((e) => {
         if (cancelled) return;
+
         setState({
           status: "error",
           message:
@@ -149,6 +173,7 @@ export default function UserOverview({ name }: { name: string }) {
               : "We couldn't reach the server. Check your connection and try again.",
         });
       });
+
     return () => {
       cancelled = true;
     };
@@ -168,9 +193,11 @@ export default function UserOverview({ name }: { name: string }) {
       {state.status === "error" && (
         <Card role="alert" className="items-center gap-3 py-10 text-center">
           <CircleAlert className="size-8 text-destructive" />
+
           <p className="max-w-sm text-sm text-muted-foreground">
             {state.message}
           </p>
+
           <Button
             onClick={retry}
             variant="outline"
@@ -189,12 +216,14 @@ export default function UserOverview({ name }: { name: string }) {
               label="Total orders"
               value={state.data.totalOrders}
             />
+
             <StatCard
               icon={Wallet}
               label="Total spent"
               value={formatPrice(state.data.totalSpent)}
               hint="Paid orders only"
             />
+
             <StatCard
               icon={Heart}
               label="Wishlist"
@@ -210,16 +239,21 @@ export default function UserOverview({ name }: { name: string }) {
                   <CardTitle className="text-lg">Recent orders</CardTitle>
                   <CardDescription>Your latest purchases</CardDescription>
                 </div>
+
                 <Button asChild variant="ghost" size="sm">
                   <Link href="/dashboard/user/orders">View all</Link>
                 </Button>
               </CardHeader>
+
               <CardContent className="px-0">
                 {state.data.recentOrders.length === 0 ? (
                   <EmptyState
                     title="No orders yet"
                     text="When you buy something, it will show up here."
-                    action={{ label: "Browse listings", href: "/browse" }}
+                    action={{
+                      label: "Browse listings",
+                      href: "/browse",
+                    }}
                   />
                 ) : (
                   <Table>
@@ -233,6 +267,7 @@ export default function UserOverview({ name }: { name: string }) {
                         <TableHead className="pr-6 text-right">Date</TableHead>
                       </TableRow>
                     </TableHeader>
+
                     <TableBody>
                       {state.data.recentOrders.map((o) => (
                         <TableRow key={o._id}>
@@ -244,16 +279,21 @@ export default function UserOverview({ name }: { name: string }) {
                               #{o._id.slice(-6).toUpperCase()}
                             </Link>
                           </TableCell>
+
                           <TableCell className="max-w-48 truncate">
                             {o.listingTitle}
                           </TableCell>
+
                           <TableCell>{formatPrice(o.amount)}</TableCell>
+
                           <TableCell>
                             <StatusBadge status={o.paymentStatus} />
                           </TableCell>
+
                           <TableCell>
                             <StatusBadge status={o.status} />
                           </TableCell>
+
                           <TableCell className="pr-6 text-right text-muted-foreground">
                             {format(new Date(o.createdAt), "dd MMM yyyy")}
                           </TableCell>
@@ -271,10 +311,12 @@ export default function UserOverview({ name }: { name: string }) {
                   <CardTitle className="text-lg">Recent reviews</CardTitle>
                   <CardDescription>What you told sellers</CardDescription>
                 </div>
+
                 <Button asChild variant="ghost" size="sm">
                   <Link href="/dashboard/user/reviews">View all</Link>
                 </Button>
               </CardHeader>
+
               <CardContent>
                 {state.data.recentReviews.length === 0 ? (
                   <EmptyState
@@ -292,6 +334,7 @@ export default function UserOverview({ name }: { name: string }) {
                           <p className="truncate text-sm font-semibold">
                             {r.listingTitle}
                           </p>
+
                           <span
                             className="flex shrink-0 gap-0.5"
                             aria-label={`${r.rating} out of 5 stars`}
@@ -308,11 +351,13 @@ export default function UserOverview({ name }: { name: string }) {
                             ))}
                           </span>
                         </div>
+
                         {r.comment && (
                           <p className="line-clamp-2 text-sm text-muted-foreground">
                             {r.comment}
                           </p>
                         )}
+
                         <p className="text-xs text-muted-foreground">
                           {format(new Date(r.createdAt), "dd MMM yyyy")}
                         </p>
@@ -323,6 +368,24 @@ export default function UserOverview({ name }: { name: string }) {
               </CardContent>
             </Card>
           </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Orders by status</CardTitle>
+              <CardDescription>Where your purchases stand</CardDescription>
+            </CardHeader>
+
+            <CardContent>
+              {state.data.orderDist.length ? (
+                <DistributionDonut data={state.data.orderDist} />
+              ) : (
+                <EmptyState
+                  title="No orders yet"
+                  text="Your order chart will appear here."
+                />
+              )}
+            </CardContent>
+          </Card>
         </>
       )}
     </div>

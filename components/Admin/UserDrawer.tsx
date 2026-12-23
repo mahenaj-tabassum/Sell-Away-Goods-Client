@@ -32,12 +32,14 @@ export default function UserDrawer({ id, onClose, onAction }: Props) {
 
   const footer = user && (
     <>
-      {user.role === "user" && (
+      {(user.role === "user" ||
+        (user.role === "seller" && user.sellerStatus !== "approved")) && (
         <Button
           onClick={() => onAction("promote", user)}
           className="cursor-pointer gap-1.5"
         >
-          <Store /> Promote to seller
+          <Store />{" "}
+          {user.role === "seller" ? "Approve as seller" : "Promote to seller"}
         </Button>
       )}
       {user.role !== "admin" &&

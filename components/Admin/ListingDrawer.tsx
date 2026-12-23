@@ -129,9 +129,6 @@ export default function ListingDrawer({ id, onClose, onAction }: Props) {
               {l.isFeatured && (
                 <span className="text-xs font-semibold text-sun">Featured</span>
               )}
-              {l.isFeatured && (
-                <span className="text-xs font-semibold text-sun">Featured</span>
-              )}
             </div>
             <h3 className="font-heading text-xl font-bold">{l.title}</h3>
             <p className="font-heading text-2xl font-bold text-primary">

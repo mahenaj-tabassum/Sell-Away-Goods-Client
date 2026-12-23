@@ -143,10 +143,16 @@ export default function AdminUsersTable({
                 hidden: u.role !== "seller",
               },
               {
-                label: "Promote to seller",
+                label:
+                  u.role === "seller"
+                    ? "Approve as seller"
+                    : "Promote to seller",
                 icon: Store,
                 onSelect: () => pick("promote", u),
-                hidden: u.role !== "user",
+                hidden: !(
+                  u.role === "user" ||
+                  (u.role === "seller" && u.sellerStatus !== "approved")
+                ),
               },
               {
                 label: "Unban user",

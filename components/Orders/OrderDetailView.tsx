@@ -314,9 +314,21 @@ export default function OrderDetailView({
       <ConfirmDialog
         open={dialog === "deliver"}
         onOpenChange={(o) => !o && setDialog(null)}
-        title="Confirm you received the item?"
-        description="Only confirm once the item is in your hands. After this you can't request a refund, but you can leave a review."
-        confirmLabel="Yes, I received it"
+        title={
+          viewerRole === "seller"
+            ? "Mark this order as delivered?"
+            : "Confirm you received the item?"
+        }
+        description={
+          viewerRole === "seller"
+            ? "Only confirm once the buyer has the item. The buyer can then leave a review."
+            : "Only confirm once the item is in your hands. After this you can't request a refund, but you can leave a review."
+        }
+        confirmLabel={
+          viewerRole === "seller"
+            ? "Yes, it was delivered"
+            : "Yes, I received it"
+        }
         onConfirm={run(
           () => markDelivered(order._id),
           "Order marked as delivered",

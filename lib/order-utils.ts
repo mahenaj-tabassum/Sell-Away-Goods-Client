@@ -34,6 +34,7 @@ export type RawOrder = {
   buyer?: Ref;
   buyerId?: Ref;
   listingTitle?: string;
+  listingSnapshot?: { title?: string; image?: string };
   payment?: { transactionId?: string; method?: string } | null;
   transactionId?: string;
   paymentMethod?: string;
@@ -64,8 +65,8 @@ export function toOrderRow(o: RawOrder): OrderRow {
     status: o.status ?? "pending",
     paymentStatus: o.paymentStatus ?? "unpaid",
     createdAt: o.createdAt ?? new Date().toISOString(),
-    title: o.listingTitle ?? l?.title ?? "Listing",
-    image: l?.images?.[0],
+    title: o.listingSnapshot?.title ?? o.listingTitle ?? l?.title ?? "Listing",
+    image: o.listingSnapshot?.image ?? l?.images?.[0],
     listingId: refId(o.listing) ?? refId(o.listingId),
     buyerName: b?.name ?? o.shippingAddress?.fullName,
     shipping: o.shippingAddress,

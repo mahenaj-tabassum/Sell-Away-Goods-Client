@@ -143,7 +143,7 @@ export const getAdminPayments = (p: Params) =>
     summary?: {
       revenue?: number;
       refundedAmount?: number;
-      byStatus?: Record<string, number>;
+      byStatus?: Record<string, { total: number; count: number }>;
     };
   }>("/payments/admin", p);
 

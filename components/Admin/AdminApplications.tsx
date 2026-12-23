@@ -49,16 +49,7 @@ export default function AdminApplications() {
         <span className="block max-w-44 truncate">{a.businessName || "—"}</span>
       ),
     },
-    {
-      key: "doc",
-      header: "Document",
-      cell: (a) =>
-        a.nidOrDocument ? (
-          <span className="text-xs text-primary">Uploaded</span>
-        ) : (
-          <span className="text-xs text-destructive">Missing</span>
-        ),
-    },
+
     {
       key: "status",
       header: "Status",

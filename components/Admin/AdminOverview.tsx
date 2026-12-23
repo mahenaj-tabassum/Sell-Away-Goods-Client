@@ -110,7 +110,7 @@ export default function AdminOverview({ name }: { name: string }) {
   const cats = popularCategories
     .map((c) => ({
       name: c.name ?? c._id ?? "Unknown",
-      count: c.count ?? c.listingsCount ?? 0,
+      count: c.listings ?? c.count ?? c.listingsCount ?? 0,
     }))
     .filter((c) => c.count > 0);
   const trends = apps?.trends ?? [];

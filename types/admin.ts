@@ -49,7 +49,9 @@ export type RawApplication = {
 export type RawPayment = {
   _id: string;
   transactionId: string;
-  orderId?: string | { _id?: string };
+  orderId?:
+    | string
+    | { _id?: string; buyerId?: Person | string; sellerId?: Person | string };
   amount: number;
   method?: string;
   status: "pending" | "paid" | "failed" | "refunded";
@@ -94,6 +96,7 @@ export type AdminAnalytics = {
     name?: string;
     count?: number;
     listingsCount?: number;
+    listings?: number;
   }[];
   topSellers?: {
     _id?: string;

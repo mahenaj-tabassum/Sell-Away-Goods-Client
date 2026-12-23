@@ -13,7 +13,7 @@ import { cap, fv } from "@/lib/admin-utils";
 import { fmtDate, refId } from "@/lib/order-utils";
 import { formatPrice } from "@/lib/utils";
 import { getAdminPayments } from "@/services/admin";
-import type { RawPayment } from "@/types/admin";
+import type { Person, RawPayment } from "@/types/admin";
 import PersonCell from "./PersonCell";
 
 const STATUS = [
@@ -23,14 +23,26 @@ const STATUS = [
     label: cap(v),
   })),
 ];
+
 const METHOD = [
   { value: "all", label: "All methods" },
   { value: "stripe", label: "Stripe" },
   { value: "card", label: "Card" },
 ];
 
+const orderOf = (p: RawPayment) =>
+  typeof p.orderId === "object" ? p.orderId : undefined;
+
+const personOf = (v?: Person | string) =>
+  typeof v === "object" ? v : undefined;
+
+const buyerOf = (p: RawPayment) => personOf(orderOf(p)?.buyerId) ?? p.buyer;
+
+const sellerOf = (p: RawPayment) => personOf(orderOf(p)?.sellerId) ?? p.seller;
+
 export default function AdminTransactions() {
   const { searchParams: sp, update } = useQueryParams();
+
   const status = sp.get("status") ?? "all";
   const method = sp.get("method") ?? "all";
   const from = sp.get("dateFrom") ?? "";
@@ -52,6 +64,7 @@ export default function AdminTransactions() {
         limit: 10,
       }),
   );
+
   const sum = q.data?.summary;
 
   const columns: Column<RawPayment>[] = [
@@ -69,6 +82,7 @@ export default function AdminTransactions() {
       header: "Order",
       cell: (p) => {
         const id = refId(p.orderId as never);
+
         return id ? (
           <Link
             href={`/dashboard/admin/orders?search=${id}`}
@@ -84,22 +98,26 @@ export default function AdminTransactions() {
     {
       key: "buyer",
       header: "Buyer",
-      cell: (p) => (
-        <PersonCell
-          name={p.buyer?.name}
-          sub={p.buyer?.email}
-          image={p.buyer?.profileImage}
-        />
-      ),
+      cell: (p) => {
+        const b = buyerOf(p);
+
+        return (
+          <PersonCell name={b?.name} sub={b?.email} image={b?.profileImage} />
+        );
+      },
     },
     {
       key: "seller",
       header: "Seller",
-      cell: (p) => (
-        <span className="block max-w-32 truncate">
-          {p.seller?.businessName || p.seller?.name || "—"}
-        </span>
-      ),
+      cell: (p) => {
+        const s = sellerOf(p);
+
+        return (
+          <span className="block max-w-32 truncate">
+            {s?.businessName || s?.name || "—"}
+          </span>
+        );
+      },
     },
     {
       key: "amount",
@@ -134,16 +152,18 @@ export default function AdminTransactions() {
           value={formatPrice(sum?.revenue ?? 0)}
           hint="Paid payments"
         />
+
         <StatCard
           icon={Undo2}
           label="Refunded"
           value={formatPrice(sum?.refundedAmount ?? 0)}
         />
+
         <StatCard
           icon={Receipt}
           label="Paid transactions"
-          value={sum?.byStatus?.paid ?? 0}
-          hint={`${sum?.byStatus?.failed ?? 0} failed`}
+          value={sum?.byStatus?.paid?.count ?? 0}
+          hint={`${sum?.byStatus?.failed?.count ?? 0} failed`}
         />
       </div>
 
@@ -168,12 +188,14 @@ export default function AdminTransactions() {
               options={STATUS}
               onChange={(v) => update({ status: v === "all" ? null : v })}
             />
+
             <FilterSelect
               label="Filter by method"
               value={method}
               options={METHOD}
               onChange={(v) => update({ method: v === "all" ? null : v })}
             />
+
             <DateRangeFilter
               from={from}
               to={to}
