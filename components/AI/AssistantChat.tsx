@@ -15,9 +15,12 @@ import ChatMessage from "./ChatMessage";
 import TypingIndicator from "./TypingIndicator";
 
 const FALLBACK_STARTERS = [
-  "I need a used phone under 30000",
-  "How does secure payment work?",
+  "I need a used iPhone under 30,000 BDT in Dhaka",
+  "What does 'like-new' condition mean?",
+  "How do I pay safely on Sell Away Goods?",
   "How do I become a seller?",
+  "What happens if I want a refund?",
+  "Show me cheap furniture",
 ];
 
 type Props = {
@@ -116,19 +119,30 @@ export default function AssistantChat({ chat, onClose }: Props) {
               Describe an item, a budget or a place, or ask how buying and
               selling works.
             </p>
-            <ul className="mt-5 flex flex-wrap justify-center gap-2">
-              {chips.map((s) => (
-                <li key={s}>
-                  <button
-                    type="button"
-                    onClick={() => send(s)}
-                    className="cursor-pointer rounded-full border border-primary/30 bg-accent px-3 py-1.5 text-sm font-medium transition-colors hover:border-primary"
-                  >
-                    {s}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-6 w-full max-w-sm">
+              <p className="mb-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Try asking
+              </p>
+
+              <ul className="grid grid-cols-1 gap-2">
+                {chips.map((s, index) => (
+                  <li key={s}>
+                    <button
+                      type="button"
+                      onClick={() => send(s)}
+                      disabled={loading}
+                      className="group flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/70 px-3.5 py-2.5 text-left text-sm font-medium text-foreground shadow-sm transition-colors duration-200 hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-50"
+                    >
+                      <span className="min-w-0 flex-1 leading-relaxed">
+                        {s}
+                      </span>
+
+                      <ArrowUp className="size-4 shrink-0 -rotate-45 text-muted-foreground transition-colors duration-200 group-hover:text-primary" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         ) : (
           messages.map((m) => (
