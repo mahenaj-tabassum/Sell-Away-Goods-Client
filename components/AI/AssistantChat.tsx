@@ -125,7 +125,7 @@ export default function AssistantChat({ chat, onClose }: Props) {
               </p>
 
               <ul className="grid grid-cols-1 gap-2">
-                {chips.map((s, index) => (
+                {chips.map((s) => (
                   <li key={s}>
                     <button
                       type="button"
