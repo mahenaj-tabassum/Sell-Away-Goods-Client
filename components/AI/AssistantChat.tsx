@@ -63,7 +63,7 @@ export default function AssistantChat({ chat, onClose }: Props) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 16, scale: 0.97 }}
       transition={{ duration: 0.22 }}
-      className="fixed bottom-24 right-4 z-40 flex h-[min(36rem,calc(100dvh-7.5rem))] w-[min(24rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border bg-background shadow-xl"
+      className="fixed inset-x-2 bottom-2 top-2 z-[55] flex origin-bottom-right flex-col overflow-hidden rounded-2xl border bg-background shadow-xl sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-24 sm:z-40 sm:h-[min(36rem,calc(100dvh-11.25rem))] sm:w-[24rem]"
     >
       {/* header */}
       <header className="flex items-center gap-3 border-b bg-hero px-4 py-3">
